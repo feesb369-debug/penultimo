@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vision House • Painel do Correspondente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
+    *::-webkit-scrollbar { height: 8px; width: 8px; }
+    *::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+    .vh-glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    body { background: linear-gradient(135deg, #f1f5f9 0%, #ffffff 100%); }
+    .chip { padding: 2px 8px; border-radius: 9999px; font-size: 12px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-sky-600 grid place-items-center text-white font-bold shadow-md">VH</div>
+        <div>
+          <h1 class="text-lg font-semibold leading-tight text-slate-800">Vision House</h1>
+          <p class="text-xs text-slate-500">Painel do Correspondente</p>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <a href="index.final.html" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-md transition-all">Área do Cliente</a>
+        <a href="admin.final.html" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition-all">Área do Correspondente</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main id="loginCard" class="max-w-md mx-auto mt-16 vh-glass rounded-3xl p-8 border border-slate-200">
+    <h2 class="text-2xl font-bold text-center mb-6">Acesso do Correspondente</h2>
+    <form id="loginForm" class="space-y-4" autocomplete="off">
+      <div>
+        <label class="block text-sm font-medium">Usuário</label>
+        <input id="userInput" type="text" placeholder="Seu usuário" class="w-full mt-1 px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none" required />
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Senha</label>
+        <input id="passInput" type="password" placeholder="Sua senha" class="w-full mt-1 px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none" required />
+      </div>
+      <button type="submit" class="w-full rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold px-5 py-2.5 shadow-md transition-all">Entrar</button>
+    </form>
+    <p id="errorMsg" class="hidden text-red-500 text-sm mt-3 text-center">Usuário ou senha incorretos.</p>
+  </main>
+
+  <!-- Painel -->
+  <main id="painelAdmin" class="hidden max-w-6xl mx-auto mt-10 space-y-8 px-4">
+    <section class="vh-glass p-6 rounded-2xl border border-slate-200">
+      <h2 class="text-xl font-bold mb-4">Atualizar Status do Cliente</h2>
+      <form id="statusForm" class="grid md:grid-cols-4 gap-4 items-end" autocomplete="off">
+        <div>
+          <label class="text-sm font-semibold">CPF do Cliente</label>
+          <input type="text" id="cpfCliente" placeholder="000.000.000-00" class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white shadow-inner focus:ring-2 focus:ring-sky-500 outline-none" required />
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Status Atual</label>
+          <select id="novoStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium shadow-inner">
+            <option value="aguardando">Aguardando documentos (0%)</option>
+            <option value="subindo">Subindo documentos (25%)</option>
+            <option value="analise">Em análise (50%)</option>
+            <option value="aprovado">Aprovado (75%)</option>
+            <option value="comprado">Imóvel comprado (100%)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Mensagem Personalizada</label>
+          <input type="text" id="mensagemStatus" placeholder="Mensagem ao cliente..." class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white shadow-inner focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+        <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 shadow-md transition-all">Salvar</button>
+      </form>
+      <p class="text-xs text-slate-500 mt-2">O cliente verá isso no portal ao consultar o CPF.</p>
+    </section>
+
+    <!-- Resumo + Histórico por CPF -->
+    <section class="vh-glass p-6 rounded-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Resumo de Clientes</h3>
+        <div class="flex items-center gap-2">
+          <input id="buscaCPF" placeholder="Filtrar por CPF..." class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <button id="btnLimparTudo" class="text-xs px-3 py-1 rounded-lg border border-rose-300 text-rose-600 hover:bg-rose-50">Limpar tudo (local)</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-slate-500 border-b">
+              <th class="py-2 pr-2">CPF</th>
+              <th class="py-2 pr-2">Status</th>
+              <th class="py-2 pr-2">Progresso</th>
+              <th class="py-2 pr-2">Atualizado em</th>
+              <th class="py-2 pr-2">Mensagem</th>
+              <th class="py-2">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaResumo"></tbody>
+        </table>
+      </div>
+
+      <div id="historicoContainer" class="mt-6 space-y-4"></div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Storage seguro (com fallback em memória) =====
+    const storage = (() => {
+      try {
+        const k='__vh_test__';
+        localStorage.setItem(k,'1'); localStorage.removeItem(k);
+        return localStorage;
+      } catch(e){
+        const mem = {};
+        return {
+          getItem: k => (k in mem) ? mem[k] : null,
+          setItem: (k,v) => { mem[k] = String(v); },
+          removeItem: k => { delete mem[k]; }
+        };
+      }
+    })();
+
+    // ===== Helpers de Status / CPF =====
+    const statusLabelMap = {
+      aguardando: 'Aguardando documentos',
+      subindo: 'Subindo documentos',
+      analise: 'Em análise',
+      aprovado: 'Aprovado',
+      comprado: 'Imóvel comprado'
+    };
+    const statusPercentMap = { aguardando:0, subindo:25, analise:50, aprovado:75, comprado:100 };
+
+    function unmaskCPF(v){ return (v||'').replace(/\\D/g,'').slice(0,11); }
+    function maskCPF(v){
+      const s = unmaskCPF(v);
+      if(!s) return '';
+      return s
+        .replace(/(\\d{3})(\\d)/, '$1.$2')
+        .replace(/(\\d{3})(\\d)/, '$1.$2')
+        .replace(/(\\d{3})(\\d{1,2})$/, '$1-$2');
+    }
+
+    // ===== Chaves localStorage =====
+    const KEY_INDEX = 'vh_idx';
+    const KEY_LATEST = cpf => `vh_cli_${cpf}`;
+    const KEY_HISTORY = cpf => `vh_hist_${cpf}`;
+
+    // ===== Login =====
+    const loginForm = document.getElementById('loginForm');
+    const loginCard = document.getElementById('loginCard');
+    const painelAdmin = document.getElementById('painelAdmin');
+    const errorMsg = document.getElementById('errorMsg');
+    const USER = 'Felipe Barreto';
+    const PASS = 'Ks3x0380mqwe';
+
+    loginForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('userInput').value.trim();
+      const p = document.getElementById('passInput').value;
+      if(u === USER && p === PASS){
+        loginCard.classList.add('hidden');
+        painelAdmin.classList.remove('hidden');
+        renderResumo();
+      } else {
+        errorMsg.classList.remove('hidden');
+      }
+    });
+
+    // ===== Form de status =====
+    const statusForm = document.getElementById('statusForm');
+    const cpfClienteInput = document.getElementById('cpfCliente');
+    cpfClienteInput.addEventListener('input', (e)=> e.target.value = maskCPF(e.target.value));
+
+    statusForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const cpfMasked = maskCPF(cpfClienteInput.value);
+      const cpfDigits = unmaskCPF(cpfMasked);
+      if(cpfDigits.length !== 11){
+        alert('Informe um CPF válido com 11 dígitos.');
+        return;
+      }
+      const status = document.getElementById('novoStatus').value;
+      const msg = document.getElementById('mensagemStatus').value || 'Sem mensagem personalizada.';
+      const hora = new Date().toLocaleString('pt-BR');
+
+      // Snapshot atual
+      const latest = { cpf: cpfMasked, status, label: statusLabelMap[status], percent: statusPercentMap[status], msg, updatedAt: hora };
+      storage.setItem(KEY_LATEST(cpfMasked), JSON.stringify(latest));
+
+      // Histórico
+      const histKey = KEY_HISTORY(cpfMasked);
+      const hist = JSON.parse(storage.getItem(histKey) || '[]');
+      hist.unshift({ at: hora, status, label: statusLabelMap[status], percent: statusPercentMap[status], msg });
+      storage.setItem(histKey, JSON.stringify(hist));
+
+      // Índice
+      const idx = JSON.parse(storage.getItem(KEY_INDEX) || '{}');
+      idx[cpfMasked] = latest;
+      storage.setItem(KEY_INDEX, JSON.stringify(idx));
+
+      statusForm.reset();
+      renderResumo();
+      renderHistoricoAccordion(cpfMasked, true);
+    });
+
+    // ===== Resumo de clientes =====
+    const tabelaResumo = document.getElementById('tabelaResumo');
+    const historicoContainer = document.getElementById('historicoContainer');
+    const buscaCPF = document.getElementById('buscaCPF');
+
+    function renderResumo(){
+      const filtro = (buscaCPF.value || '').trim();
+      const idx = JSON.parse(storage.getItem(KEY_INDEX) || '{}');
+      let items = Object.values(idx);
+      if(filtro) {
+        const f = filtro.replace(/\\D/g,''); // busca por dígitos
+        items = items.filter(i => i.cpf.replace(/\\D/g,'').includes(f));
+      }
+      items.sort((a,b)=> a.cpf.localeCompare(b.cpf));
+      tabelaResumo.innerHTML = items.map(item=>`
+        <tr class="border-b hover:bg-slate-50">
+          <td class="py-2 pr-2 font-medium">${item.cpf}</td>
+          <td class="py-2 pr-2"><span class="chip bg-slate-900 text-white">${item.label}</span></td>
+          <td class="py-2 pr-2">${item.percent}%</td>
+          <td class="py-2 pr-2">${item.updatedAt}</td>
+          <td class="py-2 pr-2 text-slate-600">${item.msg || ''}</td>
+          <td class="py-2">
+            <button class="text-xs px-3 py-1 rounded-lg border border-slate-300 hover:bg-slate-100" onclick="renderHistoricoAccordion('${item.cpf}', true)">Ver histórico</button>
+          </td>
+        </tr>`
+      ).join('') || `<tr><td colspan="6" class="py-6 text-center text-slate-500">Nenhum cliente cadastrado ainda.</td></tr>`;
+    }
+
+    buscaCPF.addEventListener('input', renderResumo);
+
+    // ===== Histórico (accordion) =====
+    window.renderHistoricoAccordion = function(cpfMasked, expand=false){
+      const hist = JSON.parse(storage.getItem(KEY_HISTORY(cpfMasked)) || '[]');
+      const id = `hist_${cpfMasked.replace(/\\D/g,'')}`;
+      const exists = document.getElementById(id);
+      if(exists) exists.remove();
+
+      const bloco = `
+        <div id="${id}" class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between bg-slate-50 px-4 py-3">
+            <div class="font-semibold">Histórico — ${cpfMasked}</div>
+            <button class="text-xs px-3 py-1 rounded-lg border border-slate-300 hover:bg-slate-100" onclick="toggleHist('${id}')">Mostrar/Esconder</button>
+          </div>
+          <div class="p-4 hidden">
+            ${hist.length ? `
+              <ul class="space-y-3 text-sm">
+                ${hist.map(h => `
+                  <li class="border border-slate-200 rounded-lg p-3">
+                    <div class="text-xs text-slate-500 flex justify-between"><span>${h.label}</span><span>${h.at}</span></div>
+                    <div class="mt-1">Mensagem: <span class="text-slate-700">${h.msg || '-'}</span></div>
+                    <div class="text-xs text-slate-500 mt-1">Progresso: ${h.percent}%</div>
+                  </li>
+                `).join('')}
+              </ul>
+            ` : `<div class="text-sm text-slate-500">Sem entradas no histórico para este CPF.</div>`}
+          </div>
+        </div>`;
+
+      historicoContainer.insertAdjacentHTML('afterbegin', bloco);
+      if(expand) toggleHist(id, true);
+    };
+
+    window.toggleHist = function(id, forceOpen=false){
+      const wrap = document.getElementById(id);
+      if(!wrap) return;
+      const content = wrap.querySelector('div.p-4');
+      if(forceOpen){ content.classList.remove('hidden'); return; }
+      content.classList.toggle('hidden');
+    };
+
+    // ===== Limpar tudo =====
+    document.getElementById('btnLimparTudo').addEventListener('click', ()=>{
+      if(!confirm('Tem certeza que deseja limpar todos os dados locais (histórico e resumo)?')) return;
+      const idx = JSON.parse(storage.getItem(KEY_INDEX) || '{}');
+      Object.keys(idx).forEach(cpf => {
+        storage.removeItem(KEY_LATEST(cpf));
+        storage.removeItem(KEY_HISTORY(cpf));
+      });
+      storage.removeItem(KEY_INDEX);
+      historicoContainer.innerHTML = '';
+      renderResumo();
+      alert('Dados locais apagados.');
+    });
+  </script>
+</body>
+</html>

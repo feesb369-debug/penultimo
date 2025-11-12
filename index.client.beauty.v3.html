@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vision House • Acompanhe seu Financiamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    * { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
+    *::-webkit-scrollbar { height: 8px; width: 8px; }
+    *::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+    .vh-glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(2,6,23,0.12); }
+    .vh-glass-dark { background: rgba(15,23,42,0.55); }
+    .vh-hero { background-image: radial-gradient(1200px 600px at 20% -10%, rgba(14,165,233,0.25), transparent), radial-gradient(900px 500px at 80% 0%, rgba(16,185,129,0.18), transparent), linear-gradient(135deg, #f8fafc 0%, #ffffff 100%); }
+    .dark .vh-hero { background-image: radial-gradient(1200px 600px at 20% -10%, rgba(56,189,248,0.18), transparent), radial-gradient(900px 500px at 80% 0%, rgba(52,211,153,0.15), transparent), linear-gradient(135deg, #0b1220 0%, #0b1324 100%); }
+    .step-dot { width: 10px; height: 10px; border-radius: 9999px; }
+    .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%{opacity:.5} 50%{opacity:1} 100%{opacity:.5} }
+    .fade-in { animation: fadeIn .6s ease-out both; } @keyframes fadeIn { from{opacity:0; transform: translateY(8px)} to{opacity:1; transform:none} }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 dark:text-slate-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/70 dark:border-slate-800/70 bg-white/75 dark:bg-slate-950/50 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sky-600 grid place-items-center text-white font-bold shadow-md">VH</div>
+        <div>
+          <h1 class="text-lg font-semibold leading-tight">Vision House</h1>
+          <p class="text-[11px] text-slate-500">Portal do Cliente • Acompanhamento</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.final.html" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md transition-all">Área do Cliente</a>
+        <a href="admin.final.html" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold text-xs shadow-md transition-all">Área do Correspondente</a>
+        <button id="toggleTheme" class="ml-1 px-2 py-2 rounded-lg border border-slate-300/60 dark:border-slate-700 text-xs">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="vh-hero">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div class="fade-in">
+          <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+            Acompanhe seu financiamento <span class="text-sky-600">em tempo real</span>
+          </h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 text-sm md:text-base max-w-prose">
+            Transparência total: veja seu status, pendências e histórico atualizados pela equipe Vision House.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2 text-xs">
+            <span class="px-3 py-1 rounded-full border bg-white text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700">CPF</span>
+            <span class="px-3 py-1 rounded-full border bg-white text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700">Data de Nascimento</span>
+            <span class="px-3 py-1 rounded-full border bg-white text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700">Privacidade Garantida</span>
+          </div>
+        </div>
+
+        <!-- Consulta Card -->
+        <div class="vh-glass dark:vh-glass-dark rounded-3xl p-6 border border-slate-200 dark:border-slate-800 fade-in">
+          <h3 class="text-lg font-bold mb-3">Consultar status</h3>
+          <div class="grid md:grid-cols-3 gap-4 items-end">
+            <div class="md:col-span-1">
+              <label class="text-sm font-semibold">CPF</label>
+              <input id="cpfConsulta" inputmode="numeric" placeholder="000.000.000-00" class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white/95 dark:bg-slate-900 shadow-inner focus:ring-2 focus:ring-sky-500 outline-none" required />
+            </div>
+            <div class="md:col-span-1">
+              <label class="text-sm font-semibold">Data de Nascimento</label>
+              <input id="nascConsulta" type="date" class="w-full px-4 py-2 rounded-xl border border-slate-300 bg-white/95 dark:bg-slate-900 shadow-inner focus:ring-2 focus:ring-sky-500 outline-none" required />
+            </div>
+            <div class="md:col-span-1">
+              <button id="btnConsultar" class="w-full h-[42px] rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-md transition-all">Consultar</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Dica: use o mesmo CPF informado ao correspondente.</p>
+          <div id="alerta" class="hidden mt-3 text-xs px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-700">Preencha CPF válido (11 dígitos) e a data de nascimento.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resultado -->
+  <main class="max-w-7xl mx-auto px-4 pb-16">
+    <section id="resultado" class="hidden vh-glass dark:vh-glass-dark rounded-3xl p-8 border border-slate-200 dark:border-slate-800 space-y-8 fade-in">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-xl font-bold">Olá! 👋</h3>
+          <p class="text-sm text-slate-500">CPF: <span id="viewCPF">—</span></p>
+          <p class="text-sm text-slate-500">Data de nascimento: <span id="viewNasc">—</span></p>
+        </div>
+        <span id="badgeStatus" class="text-xs px-2 py-1 rounded-full bg-slate-900 text-white">—</span>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Card Status -->
+        <div class="lg:col-span-2 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 bg-gradient-to-br from-white/90 to-slate-50/80 dark:from-slate-900/60 dark:to-slate-800/50 shadow-md">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-semibold">Status Atual</span>
+            <span id="statusLabel" class="text-sm font-semibold text-sky-700">—</span>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 h-3 rounded-full mt-4 overflow-hidden">
+            <div id="statusProgress" class="bg-sky-600 h-3 rounded-full transition-all duration-700 ease-out" style="width:0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2">
+            <p id="statusMsg" class="text-sm text-slate-700 dark:text-slate-300">—</p>
+            <span id="statusPct" class="text-xs text-slate-500">0%</span>
+          </div>
+          <p id="statusUpdated" class="text-xs text-slate-500 mt-1">Atualizado em: —</p>
+
+          <!-- Etapas visuais -->
+          <div class="mt-6 grid grid-cols-5 gap-2 text-[11px] text-slate-600">
+            <div class="text-center">
+              <div class="step-dot mx-auto mb-1 bg-slate-300" id="dot_0"></div>
+              <div>Aguardando</div>
+            </div>
+            <div class="text-center">
+              <div class="step-dot mx-auto mb-1 bg-slate-300" id="dot_25"></div>
+              <div>Subindo</div>
+            </div>
+            <div class="text-center">
+              <div class="step-dot mx-auto mb-1 bg-slate-300" id="dot_50"></div>
+              <div>Análise</div>
+            </div>
+            <div class="text-center">
+              <div class="step-dot mx-auto mb-1 bg-slate-300" id="dot_75"></div>
+              <div>Aprovado</div>
+            </div>
+            <div class="text-center">
+              <div class="step-dot mx-auto mb-1 bg-slate-300" id="dot_100"></div>
+              <div>Comprado</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Contato -->
+        <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-6 bg-gradient-to-br from-white/90 to-slate-50/80 dark:from-slate-900/60 dark:to-slate-800/50 shadow-md">
+          <h4 class="font-semibold mb-2">Atendimento Vision House</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Ficou com dúvidas? Fale com nosso time.</p>
+          <a href="https://wa.me/5515991092251" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 mt-4 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl shadow-md transition-all">WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- Histórico -->
+      <div>
+        <h4 class="font-semibold mb-3">Histórico de Atualizações</h4>
+        <div id="histCliente" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer CTA -->
+  <footer class="border-t border-slate-200/70 dark:border-slate-800/70 bg-white/60 dark:bg-slate-950/40 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-6 text-xs flex items-center justify-between">
+      <span class="text-slate-500">© Vision House • Transparência no seu financiamento</span>
+      <a href="admin.final.html" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Acesso do Correspondente</a>
+    </div>
+  </footer>
+
+  <script>
+    // ===== Theme Toggle =====
+    const toggleThemeBtn = document.getElementById('toggleTheme');
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    toggleThemeBtn.addEventListener('click', ()=>{
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // ===== Storage seguro (com fallback em memória) =====
+    const storage = (() => {
+      try {
+        const k='__vh_test__';
+        localStorage.setItem(k,'1'); localStorage.removeItem(k);
+        return localStorage;
+      } catch(e){
+        const mem = {};
+        return {
+          getItem: k => (k in mem) ? mem[k] : null,
+          setItem: (k,v) => { mem[k] = String(v); },
+          removeItem: k => { delete mem[k]; }
+        };
+      }
+    })();
+
+    // ===== Helpers =====
+    const statusLabelMap = {
+      aguardando: 'Aguardando documentos',
+      subindo: 'Subindo documentos',
+      analise: 'Em análise',
+      aprovado: 'Aprovado',
+      comprado: 'Imóvel comprado'
+    };
+    const statusPercentMap = { aguardando:0, subindo:25, analise:50, aprovado:75, comprado:100 };
+
+    function unmaskCPF(v){ return (v||'').replace(/\\D/g,'').slice(0,11); }
+    function maskCPF(v){
+      const s = unmaskCPF(v);
+      if(!s) return '';
+      return s
+        .replace(/(\\d{3})(\\d)/, '$1.$2')
+        .replace(/(\\d{3})(\\d)/, '$1.$2')
+        .replace(/(\\d{3})(\\d{1,2})$/, '$1-$2');
+    }
+    function formatISOToBR(iso){ try{ const d=new Date(iso); return d.toLocaleDateString('pt-BR'); } catch(e){ return '—'; } }
+
+    // ===== DOM =====
+    const cpfConsulta = document.getElementById('cpfConsulta');
+    cpfConsulta.addEventListener('input', (e)=> e.target.value = maskCPF(e.target.value));
+    const nascConsulta = document.getElementById('nascConsulta');
+    const btnConsultar = document.getElementById('btnConsultar');
+
+    const alerta = document.getElementById('alerta');
+    const resultado = document.getElementById('resultado');
+    const viewCPF = document.getElementById('viewCPF');
+    const viewNasc = document.getElementById('viewNasc');
+    const statusLabel = document.getElementById('statusLabel');
+    const statusProgress = document.getElementById('statusProgress');
+    const statusPct = document.getElementById('statusPct');
+    const statusMsg = document.getElementById('statusMsg');
+    const statusUpdated = document.getElementById('statusUpdated');
+    const badgeStatus = document.getElementById('badgeStatus');
+    const histCliente = document.getElementById('histCliente');
+
+    function KEY_LATEST(cpfMasked){ return `vh_cli_${cpfMasked}`; }
+    function KEY_HISTORY(cpfMasked){ return `vh_hist_${cpfMasked}`; }
+    function KEY_DOB(cpfMasked){ return `vh_dob_${cpfMasked}`; }
+
+    function colorForPercent(p){
+      if(p >= 100) return 'bg-emerald-600';
+      if(p >= 75)  return 'bg-emerald-500';
+      if(p >= 50)  return 'bg-amber-500';
+      if(p >= 25)  return 'bg-sky-600';
+      return 'bg-slate-400';
+    }
+
+    function paintSteps(p){
+      const steps = [0,25,50,75,100];
+      steps.forEach(s => {
+        const el = document.getElementById('dot_'+s);
+        el.className = 'step-dot mx-auto mb-1 ' + (p >= s ? colorForPercent(s) + ' pulse' : 'bg-slate-300');
+      });
+    }
+
+    btnConsultar.addEventListener('click', ()=>{
+      const cpfMasked = maskCPF(cpfConsulta.value);
+      const cpfDigits = unmaskCPF(cpfMasked);
+      if(cpfDigits.length !== 11 || !nascConsulta.value){
+        alerta.classList.remove('hidden');
+        setTimeout(()=> alerta.classList.add('hidden'), 3500);
+        return;
+      }
+      const nascISO = nascConsulta.value;
+
+      // Persist DOB atrelado ao CPF
+      storage.setItem(KEY_DOB(cpfMasked), nascISO);
+
+      // Cabeçalho do resultado (sempre refletindo o que o cliente digitou)
+      viewCPF.textContent = cpfMasked || '—';
+      viewNasc.textContent = formatISOToBR(nascISO);
+
+      const latestRaw = storage.getItem(KEY_LATEST(cpfMasked));
+      if(!latestRaw){
+        statusLabel.textContent = 'Sem registro';
+        statusProgress.style.width = '0%';
+        statusProgress.className = 'bg-slate-400 h-3 rounded-full transition-all duration-700 ease-out';
+        statusPct.textContent = '0%';
+        statusMsg.textContent = 'Nenhum registro encontrado para este CPF.';
+        statusUpdated.textContent = 'Atualizado em: —';
+        badgeStatus.textContent = 'Sem registro';
+        badgeStatus.className = 'text-xs px-2 py-1 rounded-full bg-slate-400 text-white';
+        histCliente.innerHTML = `<div class="text-sm text-slate-500">Sem histórico para este CPF.</div>`;
+        resultado.classList.remove('hidden');
+        window.scrollTo({ top: resultado.offsetTop-60, behavior: 'smooth' });
+        paintSteps(0);
+        return;
+      }
+
+      const latest = JSON.parse(latestRaw);
+      const percent = latest.percent || 0;
+      statusLabel.textContent = latest.label || '—';
+      statusProgress.style.width = percent + '%';
+      statusProgress.className = colorForPercent(percent) + ' h-3 rounded-full transition-all duration-700 ease-out';
+      statusPct.textContent = percent + '%';
+      statusMsg.textContent = latest.msg || '—';
+      statusUpdated.textContent = `Atualizado em: ${latest.updatedAt || '—'}`;
+      badgeStatus.textContent = latest.label || '—';
+      badgeStatus.className = 'text-xs px-2 py-1 rounded-full text-white ' + colorForPercent(percent);
+      paintSteps(percent);
+
+      // Render histórico
+      const hist = JSON.parse(storage.getItem(KEY_HISTORY(cpfMasked)) || '[]');
+      histCliente.innerHTML = hist.length ? hist.map(h => `
+        <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-white/70 dark:bg-slate-900/50">
+          <div class="text-xs text-slate-500 flex justify-between"><span>${h.label}</span><span>${h.at}</span></div>
+          <div class="mt-1 text-sm">Mensagem: <span class="text-slate-700 dark:text-slate-200">${h.msg || '-'}</span></div>
+          <div class="text-xs text-slate-500 mt-1">Progresso: ${h.percent}%</div>
+        </div>
+      `).join('') : `<div class="text-sm text-slate-500">Sem histórico para este CPF.</div>`;
+
+      resultado.classList.remove('hidden');
+      window.scrollTo({ top: resultado.offsetTop-60, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
